@@ -1,0 +1,5 @@
+-- Subtarefas marcáveis pelos inscritos no turno; a tarefa fica completa só quando todas as subtarefas estão feitas.
+-- Tabela gira_subtask_status; app.pode_marcar_tarefa, app.set_gira_subtask_status, app.gira_subtask_statuses (+ wrappers públicos).
+-- gira_turn_task_status: tarefa com subtarefas só pode ser marcada direto pela gestão.
+-- Festa de Exu: 49 tarefas com subtarefas; escolha de turnos até 03/12 12h; cron único 'exu-distribuir-0312'
+-- (03/12 12h Brasília = 15h UTC) distribui responsáveis e avisa por push.
