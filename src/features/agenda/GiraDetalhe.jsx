@@ -35,6 +35,7 @@ function AssumirTurno({ gira, onDone }) {
 
 export function GiraDetail({ p, gira, back, preview = null }) {
   const isPreview = !!preview;
+  const [subStatus, setSubStatus] = useState({});
   const [subtasks, setSubtasks] = useState({}), [turnTaskNames, setTurnTaskNames] = useState({}), [responsaveis, setResponsaveis] = useState({});
   const [resp, setResp] = useState(null),
     [turns, setTurns] = useState([]),
@@ -107,6 +108,8 @@ export function GiraDetail({ p, gira, back, preview = null }) {
           const sm = {};
           (sb || []).forEach((v) => (sm[v.task_id] ??= []).push(v));
           setSubtasks(sm);
+          const { data: sst } = await supabase.rpc("gira_subtask_statuses", { p_gira: gira.id });
+          const sx = {}; (sst || []).forEach((v) => { sx[v.subtask_id] = v; }); setSubStatus(sx);
         } else setSubtasks({});
       }
       const ids2 = (ts || []).map((v) => v.id);
@@ -199,6 +202,14 @@ export function GiraDetail({ p, gira, back, preview = null }) {
     const { error } = await supabase.rpc("gira_turn_task_status", { p_task_id: task.id, p_done: !done });
     if (error) setMsg(err(error));
     setBusy(false);
+    load();
+  };
+  const toggleSub = async (s) => {
+    const done = !subStatus[s.id]?.done;
+    if (isPreview) { setSubStatus((v) => ({ ...v, [s.id]: { done } })); return; }
+    setSubStatus((v) => ({ ...v, [s.id]: { ...(v[s.id] || {}), done, quem: p.name?.split(" ")[0] } }));
+    const { error } = await supabase.rpc("set_gira_subtask_status", { p_subtask_id: s.id, p_done: done });
+    if (error) setMsg(err(error));
     load();
   };
   const createSwap = async () => {
@@ -523,11 +534,22 @@ export function GiraDetail({ p, gira, back, preview = null }) {
       <span className="pill">{done}/{list.length} · {pct}%</span>
       </div>
       <div className="gd-progress" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
-      {!isTurnToday && <p className="muted small">Você poderá marcar as tarefas no dia deste turno.</p>}{list.map((task) => <button key={task.id} className={"list-item gd-task " + (statuses[task.id]?.done ? "task-done" : "")} disabled={!isTurnToday || busy} onClick={() => toggleTask(task)}>
+      {!isTurnToday && <p className="muted small">Você poderá marcar as tarefas no dia deste turno.</p>}{list.map((task) => {
+      const subs = subtasks[task.id] || [];
+      const respEl = (responsaveis[task.id] || []).length > 0 && <small className={"gd-resp" + (responsaveis[task.id].some((r) => r.profile_id === p.id) ? " is-mine" : "")}>👤 {responsaveis[task.id].some((r) => r.profile_id === p.id) ? "Sua tarefa" + (responsaveis[task.id].length > 1 ? ", com " + responsaveis[task.id].filter((r) => r.profile_id !== p.id).map((r) => r.name).join(" e ") : "") : responsaveis[task.id].map((r) => r.name).join(" e ")}</small>;
+      if (!subs.length) return <button key={task.id} className={"list-item gd-task " + (statuses[task.id]?.done ? "task-done" : "")} disabled={!isTurnToday || busy} onClick={() => toggleTask(task)}>
       <span className="gd-check">{statuses[task.id]?.done && <Check size={15} />}</span>
-      <span className="gd-task-text">
-      <b>{task.name}</b>{(responsaveis[task.id] || []).length > 0 && <small className={"gd-resp" + (responsaveis[task.id].some((r) => r.profile_id === p.id) ? " is-mine" : "")}>👤 {responsaveis[task.id].some((r) => r.profile_id === p.id) ? "Sua tarefa" + (responsaveis[task.id].length > 1 ? ", com " + responsaveis[task.id].filter((r) => r.profile_id !== p.id).map((r) => r.name).join(" e ") : "") : responsaveis[task.id].map((r) => r.name).join(" e ")}</small>}{task.instructions && <small className="muted">{task.instructions}</small>}{(subtasks[task.id] || []).length > 0 && <ul className="gira-subtasks">{subtasks[task.id].map((s) => <li key={s.id}>{s.title}</li>)}</ul>}</span>
-      </button>)}{!list.length && <p className="muted small">Nenhuma tarefa cadastrada para este turno.</p>}</div>;
+      <span className="gd-task-text"><b>{task.name}</b>{respEl}{task.instructions && <small className="muted">{task.instructions}</small>}</span>
+      </button>;
+      const feitas = subs.filter((s) => subStatus[s.id]?.done).length, completa = feitas === subs.length;
+      return <div key={task.id} className={"list-item gd-task gd-task-subs " + (completa ? "task-done" : "")}>
+      <div className="gd-task-head"><span className="gd-check">{completa && <Check size={15} />}</span>
+      <span className="gd-task-text"><b>{task.name}</b>{respEl}{task.instructions && <small className="muted">{task.instructions}</small>}</span>
+      <span className="gd-sub-cont">{feitas}/{subs.length}</span></div>
+      <div className="gd-subs">{subs.map((s) => <button type="button" key={s.id} className={"gd-sub " + (subStatus[s.id]?.done ? "is-done" : "")} disabled={!isTurnToday} onClick={() => toggleSub(s)}>
+        <span className="gd-sub-box">{subStatus[s.id]?.done && <Check size={12} />}</span><span>{s.title}{subStatus[s.id]?.done && subStatus[s.id]?.quem && <small> · {subStatus[s.id].quem}</small>}</span></button>)}</div>
+      </div>;
+    })}{!list.length && <p className="muted small">Nenhuma tarefa cadastrada para este turno.</p>}</div>;
   })}</>}
   </div>}
 
