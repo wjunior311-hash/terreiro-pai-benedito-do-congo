@@ -13,8 +13,12 @@ const telBonito = (t) => t ? maskTel(t) : "";
 const reais = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const linkGira = (g) => APP_URL + (g.access === "assist" && !g.is_public ? "?comunidade=" + g.id : "?comunidade");
 
-function msg(tipo, s, g) {
+function msg(tipo, s, g, fee) {
   const q = new Date(g.starts_at).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" }) + " às " + hora(g.starts_at);
+  if (tipo === "cobranca" && fee) {
+    const ate = fee.until ? new Date(fee.until).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" }) + " às " + hora(fee.until) : "o prazo combinado";
+    return `Axé, ${primeiro(s.name)}! 🙏🏾\nSua vaga na ${g.name} (${q}) está reservada, mas ainda não recebemos a sua contribuição de ${reais(fee.fee)}.\nFaça o Pix e envie o comprovante pela página da gira até ${ate}: ${linkGira(g)}\nSe não recebermos até lá, a vaga será disponibilizada para a lista de espera.\nTerreiro Pai Benedito do Congo`;
+  }
   if (tipo === "vaga") return `Axé, ${primeiro(s.name)}! 🙏🏾\nAbriu uma vaga na ${g.name} (${q}) e ela é sua! Sua inscrição está confirmada.\nVenha com roupa clara e discreta e chegue no horário. Se não puder vir, cancele no app para liberar a vaga.\nTerreiro Pai Benedito do Congo`;
   return `Axé, ${primeiro(s.name)}! 🙏🏾\nPassando para lembrar da ${g.name}: ${q}.\nVenha com roupa clara e discreta (evite decote, roupa curta ou justa) e chegue no horário para não perder o atendimento. Se não puder vir, cancele no app para liberar sua vaga.\nTerreiro Pai Benedito do Congo`;
 }
@@ -126,8 +130,8 @@ export function GestaoComunidade() {
         <div className="field"><label htmlFor="gc-busca">Buscar na porta</label><input id="gc-busca" className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou WhatsApp" autoComplete="off" /></div>
         <div className="gc-filtros">{[["todos", "Todos"], ["ok", "Confirmados"], ...(fee ? [["pagar", "Falta pagar"]] : []), ["wait", "Lista de espera"], ["chegou", "Chegaram"], ["cancel", "Cancelados"]].map(([k, l]) => <button type="button" key={k} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l}</button>)}</div>
         <div className="gc-lista">{carregando && !lista.length ? <div className="gc-p muted">Carregando…</div> : !mostrados.length ? <div className="gc-p muted">Ninguém por aqui com esse filtro.</div> : mostrados.map((s) => {
-          const tipo = (msgPara?.id === s.id && msgPara.tipo) || (s.promoted_at && s.status === "ok" ? "vaga" : "lembrete");
-          const wa = s.phone && whatsappLink(s.phone, msg(tipo, s, g));
+          const tipo = (msgPara?.id === s.id && msgPara.tipo) || (fee && s.status === "ok" && pay[s.id]?.pay === "aguardando" ? "cobranca" : s.promoted_at && s.status === "ok" ? "vaga" : "lembrete");
+          const wa = s.phone && whatsappLink(s.phone, msg(tipo, s, g, fee));
           return <div className={"gc-p" + (s.checked_in_at ? " chegou" : "")} key={s.id}>
             <div className="gc-p-txt">
               <b>{s.name}</b>
@@ -142,7 +146,7 @@ export function GestaoComunidade() {
                 {s.status === "ok" && pay[s.id]?.pay === "enviado" && <button type="button" className="btn sm" onClick={() => verComprovante(s)}>Ver comprovante</button>}
                 {s.status === "ok" && pay[s.id]?.pay === "aguardando" && <button type="button" className="btn sm" onClick={() => marcarPago(s, true)}>Marcar como pago</button>}
                 {s.status === "wait" && <button type="button" className="btn sm" onClick={() => setStatus(s, "ok", "Vaga dada para " + primeiro(s.name) + ". Avise no WhatsApp.")}>Dar a vaga</button>}
-                {wa && s.status !== "cancel" && <a className="btn sm gc-wa" href={wa} target="_blank" rel="noopener" onClick={() => setMsgPara(null)}>{tipo === "vaga" ? "Avisar da vaga" : "WhatsApp"}</a>}
+                {wa && s.status !== "cancel" && <a className="btn sm gc-wa" href={wa} target="_blank" rel="noopener" onClick={() => setMsgPara(null)}>{tipo === "vaga" ? "Avisar da vaga" : tipo === "cobranca" ? "Cobrar no WhatsApp" : "WhatsApp"}</a>}
                 {s.status !== "cancel" && <button type="button" className="btn sm ghost-x" onClick={() => setStatus(s, "cancel", "Inscrição cancelada.")}>Cancelar</button>}
                 {s.status === "cancel" && <button type="button" className="btn sm" onClick={() => setStatus(s, "ok", "Inscrição reativada.")}>Reativar</button>}
               </div>
