@@ -1,6 +1,6 @@
 // Quem pode acessar o quê na Gestão da Casa (permissões da função administrativa).
 
-export const PERMISSION_LABELS = [["giras.manage", "Giras", "Criar, editar e publicar giras"], ["content.manage", "Conteúdos", "Conteúdos, avisos e regras da casa"], ["finance.view", "Financeiro", "Mensalidades, cobranças e comprovantes"], ["finance.edit_payer", "Financeiro · quem paga", "Sempre / a partir de / não se aplica e configurações"], ["people.manage", "Pessoas", "Editar cadastros das pessoas"], ["newsletter.manage", "Revista Ẹ̀mí Ìlú", "Publicar a revista e ver quem leu"]];
+export const PERMISSION_LABELS = [["giras.manage", "Giras", "Criar, editar e publicar giras"], ["content.manage", "Conteúdos", "Conteúdos, avisos e regras da casa"], ["finance.view", "Financeiro", "Mensalidades, cobranças e comprovantes"], ["finance.edit_payer", "Financeiro · quem paga", "Sempre / a partir de / não se aplica e configurações"], ["people.manage", "Pessoas", "Editar cadastros das pessoas"], ["newsletter.manage", "Revista Ẹ̀mí Ìlú", "Publicar a revista e ver quem leu"], ["community.checkin", "Porta da comunidade", "Só a lista de entrada: buscar e marcar quem chegou"]];
 
 export function permsOf(p) {
   if (Array.isArray(p?.perms)) return p.perms;

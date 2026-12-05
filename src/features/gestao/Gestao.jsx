@@ -41,6 +41,7 @@ export function Admin({ p }) {
     ["resumo", "giras", "Resumo", full || master || can(p, "giras.manage")],
     ["giras", "giras", "Giras da casa", can(p, "giras.manage")],
     ["comunidade", "giras", "Comunidade", podeComunidade],
+    ["porta", "giras", "Lista da porta", !podeComunidade && can(p, "community.checkin")],
     ["content", "comunicacao", "Conteúdos", can(p, "content.manage")],
     ["revista", "comunicacao", "Revista", can(p, "newsletter.manage")],
     ["caminhos", "comunicacao", "Caminhos", can(p, "people.manage")],
@@ -61,7 +62,7 @@ export function Admin({ p }) {
     {!full && <p className="muted small" style={{ margin: "0 2px 10px" }}>Você pode acessar: {itens.map((x) => x[2]).join(", ")}</p>}
     {gavetas.length > 1 && <nav className="gv-nav" style={{ "--gv-n": gavetas.length }} aria-label="Áreas da gestão">{gavetas.map(([g, ic, nome]) => <button type="button" key={g} aria-current={g === gaveta ? "page" : undefined} className={g === gaveta ? "is-on" : ""} onClick={() => abrirGaveta(g)}><span aria-hidden="true">{ic}</span><b>{nome}</b></button>)}</nav>}
     {subs.length > 1 && <div className="gv-sub" role="tablist">{subs.map(([id, , nome]) => <button type="button" role="tab" key={id} aria-selected={id === t} className={id === t ? "is-on" : ""} onClick={() => setTab(id)}>{nome}</button>)}</div>}
-    {t === "overview" && <AdminOverview onNavigate={setTab} />}{t === "people" && <People me={p} />}{t === "attendance" && <Frequencia />}{t === "badges" && <GestaoInsignias />}{t === "maos" && <GestaoMaos />}{t === "caminhos" && <GestaoCaminhos />}{t === "giras" && <GiraTurnManager p={p} editor={!full} />}{t === "comunidade" && <GestaoComunidade />}{t === "resumo" && <GestaoResumoGira />}{t === "finance" && <AdminFinance />}{t === "invites" && <Invites />}{t === "content" && <Content />}{t === "revista" && <GestaoRevista p={p} />}{t === "questions" && <AdminQuestions />}{t === "interessados" && <GestaoInteressados />}{t === "roles" && <AdminRoles />}
+    {t === "overview" && <AdminOverview onNavigate={setTab} />}{t === "people" && <People me={p} />}{t === "attendance" && <Frequencia />}{t === "badges" && <GestaoInsignias />}{t === "maos" && <GestaoMaos />}{t === "caminhos" && <GestaoCaminhos />}{t === "giras" && <GiraTurnManager p={p} editor={!full} />}{t === "comunidade" && <GestaoComunidade />}{t === "porta" && <GestaoComunidade soPorta />}{t === "resumo" && <GestaoResumoGira />}{t === "finance" && <AdminFinance />}{t === "invites" && <Invites />}{t === "content" && <Content />}{t === "revista" && <GestaoRevista p={p} />}{t === "questions" && <AdminQuestions />}{t === "interessados" && <GestaoInteressados />}{t === "roles" && <AdminRoles />}
   </div>;
 }
 

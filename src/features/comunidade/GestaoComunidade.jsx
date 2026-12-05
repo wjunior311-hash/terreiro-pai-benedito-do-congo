@@ -23,7 +23,7 @@ function msg(tipo, s, g, fee) {
   return `Axé, ${primeiro(s.name)}! 🙏🏾\nPassando para lembrar da ${g.name}: ${q}.\nVenha com roupa clara e discreta (evite decote, roupa curta ou justa) e chegue no horário para não perder o atendimento. Se não puder vir, cancele no app para liberar sua vaga.\nTerreiro Pai Benedito do Congo`;
 }
 
-export function GestaoComunidade() {
+export function GestaoComunidade({ soPorta = false }) {
   const [giras, setGiras] = useState(null), [sel, setSel] = useState(null), [lista, setLista] = useState([]), [carregando, setCarregando] = useState(false);
   const [busca, setBusca] = useState(""), [filtro, setFiltro] = useState("todos"), [aviso, setAviso] = useState(""), [msgPara, setMsgPara] = useState(null);
   const [config, setConfig] = useState(false), [novo, setNovo] = useState(false);
@@ -104,8 +104,8 @@ export function GestaoComunidade() {
   if (giras === null) return <div className="hm-skeleton" style={{ marginTop: 14 }} />;
   return <div className="gc">
     <div className="row between gira-admin-header">
-      <div><span className="eyebrow">COMUNIDADE</span><h2>Inscrições</h2><p className="muted">Giras abertas a quem é de fora, lista da porta e lista de espera.</p></div>
-      <button className="btn primary" onClick={() => setConfig(true)}>Abrir uma gira</button>
+      <div><span className="eyebrow">COMUNIDADE</span><h2>{soPorta ? "Lista da porta" : "Inscrições"}</h2><p className="muted">{soPorta ? "Busque o nome de quem chegou e toque em \"Chegou?\"." : "Giras abertas a quem é de fora, lista da porta e lista de espera."}</p></div>
+      {!soPorta && <button className="btn primary" onClick={() => setConfig(true)}>Abrir uma gira</button>}
     </div>
     {aviso && <div className="toast">{aviso}</div>}
     {config && <ConfigGira giraAtual={g} onClose={() => setConfig(false)} onSaved={async (id) => { setConfig(false); await carregarGiras(true); setSel(id); setAviso("Gira atualizada."); }} />}
@@ -115,7 +115,7 @@ export function GestaoComunidade() {
       {g && <>
         <div className="gc-info">
           <span className="gc-acesso">{ACESSO[g.access]}{g.access === "assist" && !g.is_public ? " · só por link" : ""}{fee ? " · 💳 " + reais(fee.fee) + " até " + dm(fee.until) : " · gratuita"}</span>
-          <button type="button" className="btn" onClick={() => setConfig(true)}>Ajustar</button>
+          {!soPorta && <button type="button" className="btn" onClick={() => setConfig(true)}>Ajustar</button>}
         </div>
         <div className="gc-stats">
           <div><b>{g.taken}<small>/{g.slots}</small></b><span>inscritos</span></div>
@@ -124,9 +124,9 @@ export function GestaoComunidade() {
           <div><b>{lista.filter((s) => s.checked_in_at).length}</b><span>chegaram</span></div>
           {fee && <div><b>{pagos}<small>/{g.taken}</small></b><span>pagaram</span></div>}
         </div>
-        {conferir > 0 && <div className="gc-subiu"><b>📎 {conferir === 1 ? "1 comprovante" : conferir + " comprovantes"} para conferir</b><span>Abra o comprovante, confira no extrato e toque em "Confirmar pagamento".</span></div>}
-        {g.access !== "casa" && <div className="gc-link"><span>{linkGira(g)}</span><button type="button" className="btn" onClick={copiarLink}>Copiar link</button></div>}
-        {subiram.length > 0 && <div className="gc-subiu"><b>🔔 {subiram.length === 1 ? "1 pessoa subiu" : subiram.length + " pessoas subiram"} da lista de espera</b><span>Avise pelo WhatsApp que a vaga é dela: {subiram.map((s) => primeiro(s.name)).join(", ")}.</span></div>}
+        {!soPorta && conferir > 0 && <div className="gc-subiu"><b>📎 {conferir === 1 ? "1 comprovante" : conferir + " comprovantes"} para conferir</b><span>Abra o comprovante, confira no extrato e toque em "Confirmar pagamento".</span></div>}
+        {!soPorta && g.access !== "casa" && <div className="gc-link"><span>{linkGira(g)}</span><button type="button" className="btn" onClick={copiarLink}>Copiar link</button></div>}
+        {!soPorta && subiram.length > 0 && <div className="gc-subiu"><b>🔔 {subiram.length === 1 ? "1 pessoa subiu" : subiram.length + " pessoas subiram"} da lista de espera</b><span>Avise pelo WhatsApp que a vaga é dela: {subiram.map((s) => primeiro(s.name)).join(", ")}.</span></div>}
         <div className="field"><label htmlFor="gc-busca">Buscar na porta</label><input id="gc-busca" className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome ou WhatsApp" autoComplete="off" /></div>
         <div className="gc-filtros">{[["todos", "Todos"], ["ok", "Confirmados"], ...(fee ? [["pagar", "Falta pagar"]] : []), ["wait", "Lista de espera"], ["chegou", "Chegaram"], ["cancel", "Cancelados"]].map(([k, l]) => <button type="button" key={k} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l}</button>)}</div>
         <div className="gc-lista">{carregando && !lista.length ? <div className="gc-p muted">Carregando…</div> : !mostrados.length ? <div className="gc-p muted">Ninguém por aqui com esse filtro.</div> : mostrados.map((s) => {
@@ -143,21 +143,21 @@ export function GestaoComunidade() {
                 {s.status === "ok" && pay[s.id]?.pay === "aguardando" && <span className="gc-chip pay">💳 Falta pagar</span>}
                 {s.status === "ok" && pay[s.id]?.pay === "enviado" && <span className="gc-chip pay-env">📎 Comprovante enviado</span>}
                 {s.status === "ok" && pay[s.id]?.pay === "pago" && <span className="gc-chip pay-ok">💳 Pago</span>}
-                {s.status === "ok" && pay[s.id]?.pay === "enviado" && <button type="button" className="btn sm" onClick={() => verComprovante(s)}>Ver comprovante</button>}
+                {!soPorta && <>{s.status === "ok" && pay[s.id]?.pay === "enviado" && <button type="button" className="btn sm" onClick={() => verComprovante(s)}>Ver comprovante</button>}
                 {s.status === "ok" && pay[s.id]?.pay === "aguardando" && <button type="button" className="btn sm" onClick={() => marcarPago(s, true)}>Marcar como pago</button>}
                 {s.status === "wait" && <button type="button" className="btn sm" onClick={() => setStatus(s, "ok", "Vaga dada para " + primeiro(s.name) + ". Avise no WhatsApp.")}>Dar a vaga</button>}
                 {wa && s.status !== "cancel" && <a className="btn sm gc-wa" href={wa} target="_blank" rel="noopener" onClick={() => setMsgPara(null)}>{tipo === "vaga" ? "Avisar da vaga" : tipo === "cobranca" ? "Cobrar no WhatsApp" : "WhatsApp"}</a>}
                 {s.status !== "cancel" && <button type="button" className="btn sm ghost-x" onClick={() => setStatus(s, "cancel", "Inscrição cancelada.")}>Cancelar</button>}
-                {s.status === "cancel" && <button type="button" className="btn sm" onClick={() => setStatus(s, "ok", "Inscrição reativada.")}>Reativar</button>}
+                {s.status === "cancel" && <button type="button" className="btn sm" onClick={() => setStatus(s, "ok", "Inscrição reativada.")}>Reativar</button>}</>}
               </div>
             </div>
             {s.status !== "wait" && s.status !== "cancel" && <button type="button" className="gc-chegou" aria-pressed={!!s.checked_in_at} onClick={() => checkin(s)}>{s.checked_in_at ? "✓ Chegou" : "Chegou?"}</button>}
           </div>;
         })}</div>
-        <div className="row" style={{ gap: 8, marginTop: 10 }}>
+        {!soPorta && <div className="row" style={{ gap: 8, marginTop: 10 }}>
           <button type="button" className="btn" onClick={() => setNovo(!novo)}>+ Incluir pessoa</button>
           <button type="button" className="btn" onClick={baixar}>⬇ Baixar lista (Excel)</button>
-        </div>
+        </div>}
         {comp && <div className="modal-back" onClick={() => setComp(null)}><div className="modal gc-comp" onClick={(x) => x.stopPropagation()}>
           <div className="row between"><h3 style={{ margin: 0 }}>Comprovante · {primeiro(comp.s.name)}</h3><button className="btn" onClick={() => setComp(null)}>Fechar</button></div>
           {!comp.data ? <div className="hm-skeleton" style={{ height: 220, marginTop: 10 }} /> : comp.data.startsWith("data:application/pdf") ? <iframe title="Comprovante" src={comp.data} /> : <img src={comp.data} alt={"Comprovante de " + comp.s.name} />}
@@ -165,7 +165,7 @@ export function GestaoComunidade() {
           <button className="btn primary" style={{ width: "100%" }} disabled={!comp.data} onClick={() => marcarPago(comp.s, true)}>Confirmar pagamento</button>
         </div></div>}
         {novo && <IncluirPessoa gira={g} onDone={async (nome) => { setNovo(false); setAviso(nome + " incluído(a)."); await carregarLista(sel); carregarGiras(true); }} />}
-        <p className="muted small" style={{ marginTop: 10 }}>Na porta: busque o nome e toque em "Chegou?". Quem incluir aqui entra como confirmado, mesmo com a gira lotada.</p>
+        {!soPorta && <p className="muted small" style={{ marginTop: 10 }}>Na porta: busque o nome e toque em "Chegou?". Quem incluir aqui entra como confirmado, mesmo com a gira lotada.</p>}
       </>}
     </>}
   </div>;
