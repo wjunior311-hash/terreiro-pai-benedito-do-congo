@@ -1,0 +1,3 @@
+-- Trabalhos: os Pais marcam períodos combinados por fora do app (só o nome; o resto é opcional).
+-- trabalhos_pedidos: profile_id/whatsapp/orientacao opcionais, coluna nome, check (profile_id ou nome).
+-- app.admin_trabalhos_salvar ganhou p_nome (9 args); admin_trabalhos usa left join e devolve 'fora'.

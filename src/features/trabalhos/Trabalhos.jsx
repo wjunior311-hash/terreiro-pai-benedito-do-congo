@@ -101,19 +101,19 @@ export function GestaoTrabalhos() {
     <div className="gc-filtros">{[["todos", "Todos os períodos"], ["pedidos", "Só pedidos"], ["novo", "A chamar"]].map(([k, l]) => <button type="button" key={k} aria-pressed={filtro === k} onClick={() => setFiltro(k)}>{l}</button>)}</div>
     <div className="tb-lista">{ps.map((x) => {
       const p = x.pedido;
-      if (!p) return filtro === "todos" ? <div className="tb-livre" key={x.id}><span><b>{quando(x.dia, x.periodo)}</b> · livre</span><button className="btn sm" onClick={() => setEdit({ periodo: x.id })}>+ Incluir</button></div> : null;
+      if (!p) return filtro === "todos" ? <div className="tb-livre" key={x.id}><span><b>{quando(x.dia, x.periodo)}</b> · livre</span><button className="btn sm" onClick={() => setEdit({ periodo: x.id })}>+ Marcar ocupado</button></div> : null;
       if (filtro === "novo" && p.status !== "novo") return null;
-      const msg = `Axé, ${primeiro(p.nome)}! 🙏🏾\nRecebemos seu pedido de ${p.tipos.join(", ").toLowerCase()} para ${quando(x.dia, x.periodo)}. Vamos combinar o horário e o que você precisa trazer?\nTerreiro Pai Benedito do Congo`;
+      const msg = `Axé, ${primeiro(p.nome)}! 🙏🏾\nRecebemos seu pedido${p.tipos?.length ? " de " + p.tipos.join(", ").toLowerCase() : ""} para ${quando(x.dia, x.periodo)}. Vamos combinar o horário e o que você precisa trazer?\nTerreiro Pai Benedito do Congo`;
       return <div className="tb-req" key={x.id}>
         <span className="tb-when">{quando(x.dia, x.periodo)}</span>
         <h4>{p.nome}</h4>
-        <div className="tb-tags">{p.tipos.map((t) => <span className="tb-tag" key={t}>{t}</span>)}
-          <span className="tb-tag o">{p.orientacao === "Por intuição" ? "Por intuição" : "Orientado: " + p.orientacao}</span>
+        <div className="tb-tags">{p.fora && <span className="tb-tag">Fora do app</span>}{(p.tipos || []).map((t) => <span className="tb-tag" key={t}>{t}</span>)}
+          {p.orientacao && <span className="tb-tag o">{p.orientacao === "Por intuição" ? "Por intuição" : "Orientado: " + p.orientacao}</span>}
           <span className={"tb-tag " + ST[p.status][1]}>{ST[p.status][0]}</span></div>
         {p.detalhe && <p>“{p.detalhe}”</p>}
-        <p className="muted small">WhatsApp {maskTel(p.whatsapp)}</p>
+        {p.whatsapp && <p className="muted small">WhatsApp {maskTel(p.whatsapp)}</p>}
         <div className="row">
-          <a className="btn sm gc-wa" href={whatsappLink(p.whatsapp, msg)} target="_blank" rel="noopener">Chamar no WhatsApp</a>
+          {p.whatsapp && <a className="btn sm gc-wa" href={whatsappLink(p.whatsapp, msg)} target="_blank" rel="noopener">Chamar no WhatsApp</a>}
           {p.status === "novo" && <button className="btn sm" onClick={() => status(x, "combinado", "Marcado como combinado.")}>Marcar combinado</button>}
           {p.status === "combinado" && <button className="btn sm" onClick={() => status(x, "feito", "Marcado como feito.")}>Marcar feito</button>}
           {p.status === "feito" && <button className="btn sm" onClick={() => status(x, "combinado", "Voltou para combinado.")}>Desfazer feito</button>}
@@ -130,14 +130,14 @@ export function GestaoTrabalhos() {
 // Os Pais editam tudo do pedido (ou incluem um pedido para alguém num período livre)
 function EditarPedido({ d, edit, onClose, onSaved }) {
   const p = edit.pedido, pessoas = d.pessoas || [];
-  const [f, setF] = useState({ pessoa: p?.profile_id || "", periodo: edit.periodo, tipos: p?.tipos || [], ori: p?.orientacao || "", detalhe: p?.detalhe || "", tel: maskTel(p?.whatsapp || ""), status: p?.status || "novo" });
+  const [f, setF] = useState({ pessoa: p ? (p.fora ? "fora" : p.profile_id) : "", nome: p?.fora ? p.nome : "", periodo: edit.periodo, tipos: p?.tipos || [], ori: p?.orientacao || "", detalhe: p?.detalhe || "", tel: maskTel(p?.whatsapp || ""), status: p?.status || "novo" });
   const [e, setE] = useState(""), [busy, setBusy] = useState(false);
   const livres = (d.periodos || []).filter((x) => !x.pedido || x.id === edit.periodo);
   const oris = ORI.includes(f.ori) || !f.ori ? ORI : [...ORI, f.ori];
-  const escolherPessoa = (id) => { const x = pessoas.find((y) => y.id === id); setF({ ...f, pessoa: id, tel: !f.tel && x?.tel ? maskTel(x.tel) : f.tel }); };
+  const escolherPessoa = (id) => { if (id === "fora") return setF({ ...f, pessoa: id }); const x = pessoas.find((y) => y.id === id); setF({ ...f, pessoa: id, tel: !f.tel && x?.tel ? maskTel(x.tel) : f.tel }); };
   const salvar = async () => {
     setBusy(true); setE("");
-    const { error } = await supabase.rpc("admin_trabalhos_salvar", { p_id: p?.id || null, p_periodo: f.periodo, p_profile: f.pessoa, p_tipos: f.tipos, p_orientacao: f.ori, p_detalhe: f.detalhe, p_whatsapp: f.tel, p_status: f.status });
+    const { error } = await supabase.rpc("admin_trabalhos_salvar", { p_id: p?.id || null, p_periodo: f.periodo, p_profile: f.pessoa === "fora" ? null : f.pessoa, p_nome: f.pessoa === "fora" ? f.nome : null, p_tipos: f.tipos, p_orientacao: f.ori, p_detalhe: f.detalhe, p_whatsapp: f.tel, p_status: f.status });
     setBusy(false);
     if (error) return setE(err(error));
     onSaved(p ? "Pedido atualizado." : "Pedido incluído.");
@@ -145,18 +145,19 @@ function EditarPedido({ d, edit, onClose, onSaved }) {
   return <div className="modal-back" onClick={onClose}><div className="modal tb-edit" onClick={(x) => x.stopPropagation()}>
     <div className="row between"><h3 style={{ margin: 0 }}>{p ? "Editar pedido" : "Incluir pedido"}</h3><button className="btn" onClick={onClose}>Fechar</button></div>
     <div className="field"><label htmlFor="tbe-p">Quem pediu</label>
-      <select id="tbe-p" className="select" value={f.pessoa} onChange={(x) => escolherPessoa(x.target.value)}><option value="">Escolha a pessoa</option>{pessoas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></div>
+      <select id="tbe-p" className="select" value={f.pessoa} onChange={(x) => escolherPessoa(x.target.value)}><option value="">Escolha a pessoa</option><option value="fora">✍️ Alguém que pediu por fora do app</option>{pessoas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></div>
+    {f.pessoa === "fora" && <div className="field"><label htmlFor="tbe-n">Nome</label><input id="tbe-n" className="input" value={f.nome} onChange={(x) => setF({ ...f, nome: x.target.value })} placeholder="Quem combinou com vocês" /></div>}
     <div className="field"><label htmlFor="tbe-per">Dia e período</label>
       <select id="tbe-per" className="select" value={f.periodo} onChange={(x) => setF({ ...f, periodo: x.target.value })}>{livres.map((x) => <option key={x.id} value={x.id}>{quando(x.dia, x.periodo)}</option>)}</select></div>
-    <div className="field"><label>O que precisa fazer</label>
+    <div className="field"><label>O que precisa fazer <span className="muted">(opcional)</span></label>
       <div className="tb-chips">{TIPOS.map((t) => <button type="button" key={t} className="tb-chip" aria-pressed={f.tipos.includes(t)} onClick={() => setF({ ...f, tipos: f.tipos.includes(t) ? f.tipos.filter((y) => y !== t) : [...f.tipos, t] })}>{t}</button>)}</div></div>
-    <div className="field"><label>Quem orientou</label>
-      <div className="tb-chips">{oris.map((t) => <button type="button" key={t} className="tb-chip" aria-pressed={f.ori === t} onClick={() => setF({ ...f, ori: t })}>{t}</button>)}</div></div>
+    <div className="field"><label>Quem orientou <span className="muted">(opcional)</span></label>
+      <div className="tb-chips">{oris.map((t) => <button type="button" key={t} className="tb-chip" aria-pressed={f.ori === t} onClick={() => setF({ ...f, ori: f.ori === t ? "" : t })}>{t}</button>)}</div></div>
     <div className="field"><label htmlFor="tbe-d">Detalhes</label><textarea id="tbe-d" className="textarea" value={f.detalhe} onChange={(x) => setF({ ...f, detalhe: x.target.value })} /></div>
-    <div className="field"><label htmlFor="tbe-t">WhatsApp</label><input id="tbe-t" className="input" inputMode="tel" value={f.tel} onChange={(x) => setF({ ...f, tel: maskTel(x.target.value) })} /></div>
+    <div className="field"><label htmlFor="tbe-t">WhatsApp <span className="muted">(opcional)</span></label><input id="tbe-t" className="input" inputMode="tel" value={f.tel} onChange={(x) => setF({ ...f, tel: maskTel(x.target.value) })} /></div>
     <div className="field"><label>Situação</label>
       <div className="tb-chips">{[["novo", "A chamar"], ["combinado", "Combinado"], ["feito", "Feito"]].map(([k, l]) => <button type="button" key={k} className="tb-chip" aria-pressed={f.status === k} onClick={() => setF({ ...f, status: k })}>{l}</button>)}</div></div>
     {e && <div className="gw-warning">{e}</div>}
-    <button className="btn primary tb-enviar" disabled={busy || !f.pessoa || !f.tipos.length || !f.ori || f.tel.replace(/\D/g, "").length < 10} onClick={salvar}>{busy ? "Salvando…" : "Salvar"}</button>
+    <button className="btn primary tb-enviar" disabled={busy || !f.pessoa || (f.pessoa === "fora" && !f.nome.trim()) || (f.tel.replace(/\D/g, "").length > 0 && f.tel.replace(/\D/g, "").length < 10)} onClick={salvar}>{busy ? "Salvando…" : "Salvar"}</button>
   </div></div>;
 }
