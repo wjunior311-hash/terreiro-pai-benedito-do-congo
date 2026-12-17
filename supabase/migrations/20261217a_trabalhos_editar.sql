@@ -1,0 +1,4 @@
+-- Trabalhos de fim de ano: os Pais editam tudo do pedido (pessoa, período, o que fazer,
+-- orientação, detalhes, WhatsApp, situação) e podem incluir pedido num período livre.
+-- Função app.admin_trabalhos_salvar(p_id, p_periodo, p_profile, p_tipos, p_orientacao, p_detalhe, p_whatsapp, p_status)
+-- + wrapper public; app.admin_trabalhos() passou a devolver 'pessoas' e o profile_id do pedido.

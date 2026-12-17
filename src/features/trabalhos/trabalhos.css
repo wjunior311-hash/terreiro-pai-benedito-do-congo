@@ -36,3 +36,6 @@
 .tb-tag.o{background:var(--warn-soft);color:var(--warn-ink)}
 .tb-tag.ok{background:var(--brand-soft);color:var(--brand-ink)}
 .tb-tag.novo{background:var(--danger-soft);color:var(--danger-ink)}
+.tb-livre{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tb-edit{max-width:520px}
+.tb-edit .field{margin:12px 0}
