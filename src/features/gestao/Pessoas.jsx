@@ -132,7 +132,7 @@ export function People({ me }) {
     <OrixaIcon name={x.orixa_symbol} size={34} />
     <span className="fn-row-main">
     <b>{x.name || "Sem nome"}{x.is_active === false && <small className="pp-inactive"> · inativa</small>}</b>
-    <small>{[x.groups?.name, x.is_iniciado ? "Iniciado(a)" : "", x.is_pai_de_santo ? "Pai/Mãe de Santo" : ""].filter(Boolean).join(" · ") || x.email}</small>
+    <small>{[x.groups?.name, x.is_iniciado ? "Iniciado(a)" : "", x.is_pai_de_santo ? "Pai/Mãe da casa" : ""].filter(Boolean).join(" · ") || x.email}</small>
     </span>{roleName(x) && <span className={"fn-chip " + (x.is_master || x.role === "admin" ? "is-bad" : "is-ok")}>{roleName(x)}</span>}<ChevronRight size={16} />
     </button>)}{!shown.length && <p className="muted">Ninguém encontrado.</p>}</div>}
  </div>;
@@ -233,7 +233,7 @@ export function PersonEditor({ x, me, roles, groupsData, onClose }) {
     <label className={"bl-toggle" + (f.is_pai_de_santo ? " is-on" : "")}>
       <input type="checkbox" checked={f.is_pai_de_santo} onChange={(e) => set({ is_pai_de_santo: e.target.checked })} />
       <span>
-      <b>Pai / Mãe de Santo</b>
+      <b>Pai / Mãe da casa</b>
       <small>Não paga mensalidade.</small>
       </span>
       </label>

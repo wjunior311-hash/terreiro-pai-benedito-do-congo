@@ -450,7 +450,7 @@ export function GiraDetail({ p, gira, back, preview = null }) {
     <h3>A escolha de turnos está encerrada.</h3>{!availability.length ? <div className="deadline-message"><b>O prazo para informar sua disponibilidade terminou.</b>
     <p>A organização da gira já está fechando os turnos e distribuindo as tarefas. Como sua disponibilidade não foi informada a tempo, não é mais possível marcar pelo aplicativo.</p>
     <p>
-    <b>Fale diretamente com os Pais de Santo para ver como proceder.</b>
+    <b>Fale diretamente com os Pais da casa para ver como proceder.</b>
     </p>
     </div> : <p className="muted">Sua disponibilidade foi registrada. Veja abaixo o seu turno e, na aba Tarefas, o que fazer.</p>}</> : <>
     <h3>A escolha de turnos ainda não abriu.</h3>
@@ -489,7 +489,7 @@ export function GiraDetail({ p, gira, back, preview = null }) {
     <span className="eyebrow">TROCA ENCERRADA</span>
     <p><b>Não foi possível realizar sua troca.</b>
     </p>
-    <p className="muted">Ninguém conseguiu assumir a troca dentro do prazo. Converse com os Pais de Santo para ver outra possibilidade.</p>
+    <p className="muted">Ninguém conseguiu assumir a troca dentro do prazo. Converse com os Pais da casa para ver outra possibilidade.</p>
     </div>)}
   {open && fullAlternatives.length > 0 && <div className="card">
     <span className="eyebrow">TROCA DE HORÁRIO</span>
@@ -519,7 +519,7 @@ export function GiraDetail({ p, gira, back, preview = null }) {
   </div> : !myTurns.length ? <div className="card gd-empty">
     <ListChecks size={22} />
     <h3>Você não está em nenhum turno</h3>
-    <p className="muted">Fale com os Pais de Santo se quiser ajudar nesta gira.</p>
+    <p className="muted">Fale com os Pais da casa se quiser ajudar nesta gira.</p>
   </div> : <>
     <p className="muted small gd-hint">As tarefas são coletivas: todas as pessoas do mesmo turno veem e marcam o mesmo progresso.</p>
     {myTurns.map((turn) => {

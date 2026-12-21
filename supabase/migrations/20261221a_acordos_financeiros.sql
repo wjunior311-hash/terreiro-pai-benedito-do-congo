@@ -1,6 +1,6 @@
 -- Acordos financeiros: isenção, valor especial, parcelamento de atrasados e adiamento.
--- Qualquer pessoa do financeiro cria; se quem cria não é Pai/Mãe de santo, fica pendente até um deles aprovar.
--- O motivo só é lido pelo Pai e pela Mãe de santo. O filho vê o combinado, nunca o motivo.
+-- Qualquer pessoa do financeiro cria; se quem cria não é Pai/Mãe da casa, fica pendente até um deles aprovar.
+-- O motivo só é lido pelo Pai e pela Mãe da casa. O filho vê o combinado, nunca o motivo.
 alter table public.monthly_dues add column if not exists agreement_id uuid, add column if not exists amount numeric, add column if not exists due_date date;
 alter table public.extra_charges add column if not exists agreement_id uuid;
 
@@ -173,7 +173,7 @@ begin
     'Combinado com os Pais. Toque para ver como ficaram suas mensalidades.', '?tela=me&financeiro=1', 'acordo-ok:' || p_id);
 end $$;
 
--- aprovar / pedir ajuste / recusar (só Pai e Mãe de santo); encerrar (financeiro)
+-- aprovar / pedir ajuste / recusar (só Pai e Mãe da casa); encerrar (financeiro)
 create or replace function app.admin_acordo_decidir(p_id uuid, p_acao text, p_texto text) returns void
 language plpgsql security definer set search_path to 'public', 'app' as $$
 declare a public.finance_agreements;
@@ -181,7 +181,7 @@ begin
   select * into a from public.finance_agreements where id = p_id;
   if not found then raise exception 'Acordo não encontrado.'; end if;
   if p_acao in ('aprovar', 'ajuste', 'recusar') then
-    if not app.eh_pai_de_santo() then raise exception 'Só o Pai e a Mãe de santo aprovam acordos.'; end if;
+    if not app.eh_pai_de_santo() then raise exception 'Só os Pais aprovam acordos.'; end if;
     if a.status <> 'pendente' then raise exception 'Esse acordo não está aguardando aprovação.'; end if;
   elsif p_acao = 'encerrar' then
     if not app.pode_acordos() then raise exception 'Acesso negado'; end if;

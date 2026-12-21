@@ -1,6 +1,6 @@
 // Acordos financeiros: isenção, valor especial, parcelamento de atrasados e adiamento.
-// Quem é do financeiro cria; se não for Pai/Mãe de santo, fica aguardando a aprovação deles.
-// O motivo só é devolvido pelo servidor para o Pai e a Mãe de santo.
+// Quem é do financeiro cria; se não for o Pai ou a Mãe da casa, fica aguardando a aprovação deles.
+// O motivo só é devolvido pelo servidor para o Pai e a Mãe da casa.
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
 import { err, money } from "../../lib/helpers.js";
@@ -69,7 +69,7 @@ export function GestaoAcordos() {
         <span className={"ac-st" + (a.status === "pendente" ? " pend" : "")}>{a.status === "pendente" ? "⏳ aguardando os Pais" : a.status === "ativo" ? "● ativo" : a.status === "recusado" ? "recusado" : "encerrado"}</span></div>
       <p className="ac-l1">{resumoAcordo(a, mens)}</p>
       <div className="ac-meses">{(a.tipo === "parcelamento" ? (a.meses_atrasados || []) : mesesEntre(a.mes_de, a.mes_ate)).map((m) => <span key={m} className={"ac-mes " + TIPOS[a.tipo].cls}>{mesCurto(m)}</span>)}</div>
-      {d.sou_pai ? <div className="ac-motivo open"><small>Motivo (só os Pais leem)</small>{a.motivo || "Sem motivo escrito."}</div> : <div className="ac-motivo lock">🔒 Motivo visível só para o Pai e a Mãe de santo</div>}
+      {d.sou_pai ? <div className="ac-motivo open"><small>Motivo (só os Pais leem)</small>{a.motivo || "Sem motivo escrito."}</div> : <div className="ac-motivo lock">🔒 Motivo visível só para os Pais</div>}
       {a.ajuste && <div className="ac-ajuste"><small>{a.status === "recusado" ? "Recado dos Pais" : "Ajuste pedido pelos Pais"}</small>{a.ajuste}</div>}
       <div className="ac-meta">Registrado por {a.criou || "—"}{a.aprovou ? " · aprovado por " + a.aprovou : ""}{a.rever_em ? " · rever em " + dataBR(a.rever_em) : ""}</div>
       <div className="row" style={{ marginTop: 10, flexWrap: "wrap", gap: 6 }}>
@@ -106,7 +106,7 @@ function FormAcordo({ d, pessoas, inicial, mens, onClose, onSaved }) {
     });
     setBusy(false);
     if (error) return setErro(err(error));
-    onSaved(d.sou_pai ? "Acordo salvo e já valendo." : "Enviado. O Pai e a Mãe de santo receberam uma notificação.");
+    onSaved(d.sou_pai ? "Acordo salvo e já valendo." : "Enviado. Os Pais receberam uma notificação.");
   };
   const ok = f.profile && (f.tipo === "parcelamento" ? f.atrasados.length && f.primeira : f.de <= f.ate && (f.tipo !== "adiamento" || f.vencimento) && (f.tipo !== "valor" || String(f.valor).trim() !== ""));
   const sel = (k) => <select className="select" value={ym(f[k]) + "-01"} onChange={(e) => set({ [k]: e.target.value })}>{meses.map((m) => <option key={m} value={m}>{mesCurto(m)}</option>)}</select>;
@@ -132,8 +132,8 @@ function FormAcordo({ d, pessoas, inicial, mens, onClose, onSaved }) {
     </>}
     <div className="field"><label htmlFor="ac-rv">Rever em <span className="muted">(opcional)</span></label><input id="ac-rv" className="input" type="date" value={f.rever} onChange={(e) => set({ rever: e.target.value })} /><span className="muted small">Nesse dia o financeiro e os Pais recebem um lembrete para conversar de novo.</span></div>
     <div className="field"><label htmlFor="ac-m">Motivo</label><textarea id="ac-m" className="textarea" value={f.motivo} onChange={(e) => set({ motivo: e.target.value })} placeholder={editando && !d.sou_pai ? "Deixe em branco para manter o motivo que já foi escrito" : "O que aconteceu e o que foi combinado"} />
-      <div className="ac-lock">🔒 Depois de salvo, só o Pai e a Mãe de santo conseguem ler o motivo.</div></div>
-    {!d.sou_pai && <div className="ac-aviso">Como você não é Pai nem Mãe de santo, o acordo vai para a <b>aprovação deles</b> e só passa a valer depois do ok.</div>}
+      <div className="ac-lock">🔒 Depois de salvo, só os Pais conseguem ler o motivo.</div></div>
+    {!d.sou_pai && <div className="ac-aviso">Como você não é o Pai nem a Mãe da casa, o acordo vai para a <b>aprovação deles</b> e só passa a valer depois do ok.</div>}
     {erro && <div className="gw-warning">{erro}</div>}
     <button className="btn primary ac-salvar" disabled={!ok || busy} onClick={salvar}>{busy ? "Salvando…" : d.sou_pai ? "Salvar acordo" : "Enviar para aprovação dos Pais"}</button>
   </div>;

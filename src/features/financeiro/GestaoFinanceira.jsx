@@ -395,7 +395,7 @@ export function FinancePeople({ people, reload, setMessage }) {
     [busy, setBusy] = useState(false);
   const q = search.trim().toLocaleLowerCase("pt-BR");
   const shown = people.filter((p) => !q || p.name.toLocaleLowerCase("pt-BR").includes(q));
-  const label = (p) => p.is_pai_de_santo ? "Pai/Mãe de Santo · não paga" : payerMode(p) === "never" ? "Não se aplica" : payerMode(p) === "from" ? "A partir de " + ymLabel(String(p.financial_start_month).slice(0, 7)) : "Paga sempre";
+  const label = (p) => p.is_pai_de_santo ? "Pai/Mãe da casa · não paga" : payerMode(p) === "never" ? "Não se aplica" : payerMode(p) === "from" ? "A partir de " + ymLabel(String(p.financial_start_month).slice(0, 7)) : "Paga sempre";
   const tone = (p) => p.is_pai_de_santo || payerMode(p) === "never" ? "" : payerMode(p) === "from" ? "is-warn" : "is-ok";
   const start = (p) => {
     setOpen(p.id);

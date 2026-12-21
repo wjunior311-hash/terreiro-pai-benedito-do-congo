@@ -81,7 +81,7 @@ export function AdminGiraTurnControl({ gira, editor = false }) {
     <div>
     <span className="eyebrow">DIVISÃO DOS TURNOS</span>
     <h3>Organizar quem fica em cada turno</h3>
-    <p className="muted small">Defina a capacidade de cada turno e, depois, mova pessoas quando os Pais de Santo pedirem uma alteração.</p>
+    <p className="muted small">Defina a capacidade de cada turno e, depois, mova pessoas quando os Pais da casa pedirem uma alteração.</p>
     </div>
     <button className="btn primary" disabled={busy} onClick={reopen}>Reabrir escolha e avisar confirmados</button>
     </div>{message && <div className="toast">{message}</div>}<div className="gira-admin-turn-grid">{turns.map((turn) => <div className="gira-admin-turn-card" key={turn.id}>
