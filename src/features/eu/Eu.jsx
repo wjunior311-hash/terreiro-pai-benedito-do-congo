@@ -9,6 +9,7 @@ import { Field } from "../../components/ui.jsx";
 import { hasAnyAdmin } from "../acesso.js";
 import { useMemberFinance } from "../financeiro/regras.js";
 import { PayModal } from "../financeiro/ComoPagar.jsx";
+import { MeuAcordo } from "../financeiro/Acordos.jsx";
 
 export function InstallApp() {
   const [deferred, setDeferred] = useState(null), [show, setShow] = useState(false);
@@ -316,6 +317,7 @@ export function Finance({ p, back }) {
     if (d?.status === "paid") return "paid";
     if (d?.status === "not_applicable") return "not_applicable";
     if (fin.proofs.some((x) => x.status === "pending" && x.kind === "monthly" && String(x.reference_month).slice(0, 7) === m)) return "review";
+    if (d?.due_date) return new Date(String(d.due_date).slice(0, 10) + "T23:59:59") < today ? "overdue" : "open";
     if (m < current || m === current && today.getDate() >= fin.settings.due_day) return "overdue";
     return "open";
   };
@@ -341,6 +343,7 @@ export function Finance({ p, back }) {
     fin.reload();
     load();
   }} />}{loading ? <div className="card muted">Carregando…</div> : <>
+    <MeuAcordo mens={fin.settings.monthly_amount} />
     <div className="card">
     <div className="row between finance-member-heading">
     <div>
@@ -350,14 +353,14 @@ export function Finance({ p, back }) {
     <button className="btn finance-see-all" onClick={() => setShowAll((v) => !v)}>{showAll ? "Ver menos" : "Ver todas"}</button>
     </div>
     <div className="finance-member-months">{months.map((m) => {
-    const status = statusFor(m);
+    const status = statusFor(m), dd = dues.find((x) => key(x.reference_month) === m), acordo = !!dd?.agreement_id;
     return <div className={"finance-member-month " + status} key={m}>
       <div>
       <b>{monthLabel(m)}</b>
-      <div className="muted small">{status === "overdue" ? "Em atraso" : status === "open" ? "Vencimento atual" : status === "not_applicable" ? "Não se aplica" : m > current ? "Próximo vencimento" : "Pago"}</div>
+      <div className="muted small">{status === "not_applicable" && acordo ? "Isento por acordo com a casa" : status === "overdue" ? "Em atraso" : status === "open" ? (dd?.due_date ? "Vence " + String(dd.due_date).slice(0, 10).split("-").reverse().join("/") + " (acordo)" : "Vencimento atual") : status === "not_applicable" ? "Não se aplica" : m > current ? "Próximo vencimento" : "Pago"}{dd?.amount != null && status !== "not_applicable" ? " · " + money(dd.amount) + " (acordo)" : ""}</div>
       </div>
       <span className={"finance-status-btn " + status}>
-      <span className="finance-status-dot" />{statusText(status)}</span>
+      <span className="finance-status-dot" />{status === "not_applicable" && acordo ? "Isento (acordo)" : statusText(status)}</span>
       </div>;
   })}</div>{!showAll && <p className="muted small finance-history-hint">Mostrando atrasados, o mês atual e os próximos vencimentos. Toque em “Ver todas” para consultar todo o histórico.</p>}</div>
     <div className="card">

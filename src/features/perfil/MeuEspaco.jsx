@@ -32,7 +32,7 @@ const filhoDe = (p) => {
 };
 
 export function MeuEspaco({ p, go, logout, memberPreview = false, recarregar }) {
-  const [tab, setTab] = useState("menu");
+  const [tab, setTab] = useState(() => { try { if (sessionStorage.getItem("tpbc-abrir-financeiro")) { sessionStorage.removeItem("tpbc-abrir-financeiro"); return "finance"; } } catch (e) { /* ok */ } return "menu"; });
   const [estado, recarregarEstado] = useEstado(p);
   const fin = useMemberFinance(p);
   const [giras, setGiras] = useState(null), [prox, setProx] = useState(null), [respostas, setRespostas] = useState(0);

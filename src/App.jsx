@@ -40,7 +40,7 @@ export function App() {
     [screen, setScreen] = useState(() => {
       // aviso do celular abre direto na tela certa (?tela=giras)
       const q = new URLSearchParams(window.location.search), t = q.get("tela");
-      try { if (q.get("gira")) sessionStorage.setItem("tpbc-abrir-gira", q.get("gira")); if (q.get("aba")) sessionStorage.setItem("tpbc-abrir-aba", q.get("aba")); if (q.get("pagar")) sessionStorage.setItem("tpbc-abrir-pagar", "1"); if (q.get("conteudo")) sessionStorage.setItem("tpbc-abrir-conteudo", q.get("conteudo")); } catch (e) { /* ok */ }
+      try { if (q.get("gira")) sessionStorage.setItem("tpbc-abrir-gira", q.get("gira")); if (q.get("aba")) sessionStorage.setItem("tpbc-abrir-aba", q.get("aba")); if (q.get("pagar")) sessionStorage.setItem("tpbc-abrir-pagar", "1"); if (q.get("conteudo")) sessionStorage.setItem("tpbc-abrir-conteudo", q.get("conteudo")); if (q.get("gestao")) sessionStorage.setItem("tpbc-gestao-tab", q.get("gestao")); if (q.get("financeiro")) sessionStorage.setItem("tpbc-abrir-financeiro", "1"); } catch (e) { /* ok */ }
       return SCREEN_TITLES[t] ? t : "home";
     }),
     [memberPreview, setMemberPreview] = useState(false),
@@ -97,6 +97,7 @@ export function App() {
       try {
         const q = new URL(e.data.url).searchParams, t = q.get("tela");
         if (t === "community" && q.get("post")) setMuralFocus({ id: q.get("post"), at: Date.now() });
+        try { if (q.get("gestao")) sessionStorage.setItem("tpbc-gestao-tab", q.get("gestao")); if (q.get("financeiro")) sessionStorage.setItem("tpbc-abrir-financeiro", "1"); } catch (x) { /* ok */ }
         if (SCREEN_TITLES[t]) setScreen(t);
       } catch (x) { /* ignora */ }
     };

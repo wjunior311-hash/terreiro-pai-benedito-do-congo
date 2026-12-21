@@ -47,7 +47,8 @@ export function paysInMonth(p, ym) {
   return true;
 }
 
-export function isMonthOverdue(ym, settings, today = /* @__PURE__ */ new Date()) {
+export function isMonthOverdue(ym, settings, today = /* @__PURE__ */ new Date(), dueDate = null) {
+  if (dueDate) return /* @__PURE__ */ new Date(String(dueDate).slice(0, 10) + "T23:59:59") < today;
   const cur = ymOf(today);
   return ym < cur || ym === cur && today.getDate() >= settings.due_day;
 }
@@ -60,7 +61,9 @@ export function memberOpenItems(p, dues, charges, proofs, settings, today = /* @
   });
   const months = new Set((dues || []).filter((d) => d.status === "unpaid").map((d) => String(d.reference_month).slice(0, 7)));
   if (paysInMonth(p, cur) && !(dues || []).some((d) => String(d.reference_month).slice(0, 7) === cur && d.status !== "unpaid")) months.add(cur);
-  [...months].filter((m) => m <= cur && paysInMonth(p, m)).sort().forEach((m) => items.push({ key: "m" + m, kind: "monthly", ref: m + "-01", ym: m, description: "Mensalidade de " + ymLabel(m, m.slice(0, 4) !== String(today.getFullYear())), amount: Number(settings.monthly_amount), overdue: isMonthOverdue(m, settings, today), dueText: "vence dia " + settings.due_day + "/" + m.slice(5, 7), proof: pendingMonthly[m] }));
+  const dueOf = (m) => (dues || []).find((d) => String(d.reference_month).slice(0, 7) === m) || {};
+  [...months].filter((m) => m <= cur && paysInMonth(p, m)).sort().forEach((m) => { const d = dueOf(m), venc = d.due_date ? String(d.due_date).slice(0, 10) : null;
+    items.push({ key: "m" + m, kind: "monthly", ref: m + "-01", ym: m, description: "Mensalidade de " + ymLabel(m, m.slice(0, 4) !== String(today.getFullYear())) + (d.agreement_id ? " (acordo)" : ""), amount: Number(d.amount ?? settings.monthly_amount), overdue: isMonthOverdue(m, settings, today, venc), dueText: venc ? "vence " + venc.split("-").reverse().join("/") + " (acordo)" : "vence dia " + settings.due_day + "/" + m.slice(5, 7), proof: pendingMonthly[m] }); });
   (charges || []).filter((c) => c.status !== "paid" && c.status !== "not_applicable").forEach((c) => items.push({ key: "e" + c.id, kind: "extra", id: c.id, description: c.description, amount: Number(c.amount), overdue: !!c.due_date && /* @__PURE__ */ new Date(c.due_date + "T23:59:59") < today, dueText: c.due_date ? "vence " + (/* @__PURE__ */ new Date(c.due_date + "T12:00:00")).toLocaleDateString("pt-BR") : "sem vencimento", proof: pendingExtra[c.id] }));
   return items;
 }
@@ -103,7 +106,7 @@ export function useMemberFinance(p) {
     if (paysInMonth(p, ymOf(now))) {
       await supabase.rpc("sync_my_monthly_dues", { p_reference_month: ymOf(now) + "-01" });
     }
-    const [{ data: d }, { data: c }, { data: pr }] = await Promise.all([supabase.from("monthly_dues").select("reference_month,status").eq("profile_id", p.id), supabase.from("extra_charges").select("id,description,amount,status,due_date,created_at").eq("profile_id", p.id).order("created_at", { ascending: false }), supabase.from("payment_proofs").select("id,kind,reference_month,extra_charge_id,description,amount,status,reject_reason,reviewed_at,member_seen_at,file_path,created_at").eq("profile_id", p.id).order("created_at", { ascending: false }).limit(50)]);
+    const [{ data: d }, { data: c }, { data: pr }] = await Promise.all([supabase.from("monthly_dues").select("reference_month,status,amount,due_date,agreement_id").eq("profile_id", p.id), supabase.from("extra_charges").select("id,description,amount,status,due_date,created_at").eq("profile_id", p.id).order("created_at", { ascending: false }), supabase.from("payment_proofs").select("id,kind,reference_month,extra_charge_id,description,amount,status,reject_reason,reviewed_at,member_seen_at,file_path,created_at").eq("profile_id", p.id).order("created_at", { ascending: false }).limit(50)]);
     setData({ dues: d || [], charges: c || [], proofs: pr || [], loaded: true });
   };
   useEffect(() => {
