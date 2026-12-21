@@ -1,4 +1,5 @@
 // Conteúdos em formato de blog (membros).
+import { BaobaAtalho } from "../baoba/Baoba.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, ChevronLeft, ArrowLeft, Bell } from "lucide-react";
 import { supabase } from "../../lib/supabase.js";
@@ -124,6 +125,7 @@ export function HouseContent({ back, p, go }) {
     <h1>Conteúdos</h1>
     <p className="muted">Ensinamentos, avisos e regras da casa</p>
     </div>
+  <BaobaAtalho go={go} />
   {go && <RevistaAtalho p={p} go={go} />}
   <div className="bl-seg" role="tablist">{[["content", "Conteúdos"], ["notice", "Avisos"], ["rule", "Regras"]].map(([k, l]) => <button key={k} role="tab" aria-selected={section === k} className={section === k ? "is-on" : ""} onClick={() => {
     setSection(k);

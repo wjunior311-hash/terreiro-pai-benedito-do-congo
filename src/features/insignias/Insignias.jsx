@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { supabase } from "../../lib/supabase.js";
+import { SELO_SVG } from "../baoba/arte.js";
+import "../baoba/baoba.css";
 
 export const NIVEIS = [
   { nome: "Semente", e: "🌱", cor: "#9a8466" },
@@ -33,6 +35,7 @@ export const INSIGNIAS = {
   leitor: { nome: "Leitor(a) da Ẹ̀mí Ìlú", ic: "📚", desc: "Leia as edições da revista Ẹ̀mí Ìlú até o fim. Soma com o selo de cada mês.", como: "No Início, toque na capa da revista.", go: "revista", ir: "Ler a revista", un: ["edição lida", "edições lidas"] },
   raiz: { nome: "Raiz", ic: "🪵", desc: "O seu tempo de casa, a partir do “Na casa desde” do seu perfil.", como: "Em Meu espaço, toque em “✎ Personalizar” e preencha “Na casa desde”.", go: "me", ir: "Abrir Meu espaço", un: ["ano de casa", "anos de casa"] },
   abundancia: { nome: "Festa da Abundância", ic: "🌾", desc: "Para quem esteve na Festa da Abundância.", como: "Confirme presença na Festa da Abundância.", go: "giras", ir: "Abrir a Agenda" },
+  semente2027: { nome: "Semente para 2027", ic: "🌱", desc: "Para quem deixou seu presente e sua fita de desejo Debaixo do Baobá, no fim de 2026.", como: "Deixe seu presente Debaixo do Baobá até 6 de janeiro.", go: "baoba", ir: "Abrir o Baobá" },
   mutirao: { nome: "Mutirão da reforma", ic: "🧱", desc: "Para quem ajudou na reforma do espaço da casa.", como: "Selo concedido pela casa.", go: "home", ir: "Voltar ao Início" },
   democracia: { nome: "Democracia", ic: "⭐", desc: "Selo comemorativo das eleições de 2026, para toda a casa.", como: "Presente da casa para todos os filhos.", go: "home", ir: "Voltar ao Início" },
   voz: { nome: "Voz da comunidade", ic: "💬", desc: "Compartilhe no mural: publique o que sentiu, o que aprendeu, ou comente as publicações dos irmãos.", como: "No Mural, escreva ou comente.", go: "community", ir: "Abrir o Mural", un: ["participação", "participações"] }
@@ -72,7 +75,7 @@ export function useInsignias() {
 export function Medalha({ badge, level = 0, size = 64 }) {
   const n = level > 0 ? NIVEIS[Math.min(level, 6) - 1] : null;
   return <span className={"in-medal" + (level > 0 ? " is-on" : "")} style={{ width: size, height: size, fontSize: size * 0.42, "--in-cor": n?.cor || "var(--line)" }} aria-hidden="true">
-    <span>{iconeInsignia(badge)}</span>
+    {badge === "semente2027" ? <span className="bb-medal" dangerouslySetInnerHTML={{ __html: SELO_SVG }} /> : <span>{iconeInsignia(badge)}</span>}
     {level > 0 && ORDEM_NIVEIS.includes(badge) && <i className="in-medal-lvl">{n.e}</i>}
   </span>;
 }
