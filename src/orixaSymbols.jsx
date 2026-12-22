@@ -27,3 +27,4 @@ export function OrixaIcon({name,size=54,className=''}){
  if(n==='ibeji')return <svg {...p}><circle cx="35" cy="30" r="9"/><circle cx="65" cy="30" r="9"/><path d="M35 39v38M65 39v38M27 77h16M57 77h16"/><circle cx="35" cy="88" r="3"/><circle cx="65" cy="88" r="3"/></svg>
  return <svg {...p}><path d="M50 10v80M30 35h40M30 65h40"/></svg>
 }
+export const orixaAsset=v=>specialAssets[normalizeOrixa(v)]

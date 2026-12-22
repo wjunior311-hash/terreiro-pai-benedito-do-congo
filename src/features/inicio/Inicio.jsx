@@ -1,5 +1,6 @@
 // Tela inicial: saudação, "Precisa da sua atenção", próxima gira, aniversariantes e novidades.
 import { BaobaCard } from "../baoba/Baoba.jsx";
+import { RetroCard } from "../retro/Retro.jsx";
 import { festaAtiva } from "../festa/festa.js";
 import { useEffect, useState } from "react";
 import { CalendarDays, WalletCards, BookOpen, ShieldCheck, Check, X, RefreshCw, ChevronRight, ClipboardList, Bell, Cake } from "lucide-react";
@@ -155,6 +156,7 @@ export function Home({ p, go, memberPreview = false }) {
    <h1>Olá{firstName ? ", " + firstName : ""}</h1>
    <p className="hm-phrase">{HOME_PHRASE}</p>
   </header>
+  <RetroCard go={go} />
   <BaobaCard go={go} />
 
   <section className="hm-section" aria-labelledby="hm-att-title">
