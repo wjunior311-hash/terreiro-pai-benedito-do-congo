@@ -28,7 +28,7 @@
 .rt-card .pe{margin:auto 0 0;font-size:17px;line-height:1.45}
 .rt-card .pe b{color:#fff}
 .rt-card .lab{font:700 30px/1.1 var(--serif),Lora,serif;margin-top:6px}
-.rt-num{font-size:200px;line-height:.82}
+.rt-num{font-size:180px;line-height:1;margin:-10px 0 4px}
 .c1{background:var(--vd)}
 .rt-marca{width:180px;filter:invert(1);opacity:.9;margin-top:150px}
 .c1 h1{font-size:56px;line-height:.98;margin-top:auto}
